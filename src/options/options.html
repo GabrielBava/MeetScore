@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MeetScore — Opções</title>
+    <link rel="stylesheet" href="../report/fonts.css" />
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <header class="top">
+      <img src="../../icons/icon48.png" width="32" height="32" alt="" />
+      <div>
+        <h1>MeetScore — Opções</h1>
+        <p class="muted">Todas as configurações ficam salvas neste navegador.</p>
+      </div>
+      <span id="saved" class="saved" role="status" aria-live="polite"></span>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>Identificação</h2>
+        <label class="field">
+          <span>Seu nome na transcrição (substitui “Você”)</span>
+          <input id="selfName" type="text" maxlength="80" placeholder="Ex.: Ana Souza" />
+        </label>
+        <label class="field">
+          <span>Consultor avaliado (deixe em branco para ser você mesmo)</span>
+          <input id="consultantName" type="text" maxlength="80" placeholder="Nome exatamente como aparece nas legendas" />
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>Captura das legendas</h2>
+        <label class="check"><input id="autoEnableCaptions" type="checkbox" /> Ativar as legendas (CC) automaticamente ao entrar na chamada</label>
+        <label class="check"><input id="hideNativeCaptions" type="checkbox" /> Ocultar a barra de legendas do Meet (a captura continua nos bastidores)</label>
+        <label class="check"><input id="dockPush" type="checkbox" /> Encolher o Meet para o painel lateral não cobrir o vídeo</label>
+      </section>
+
+      <section class="card">
+        <h2>Condução da reunião</h2>
+        <label class="field">
+          <span>Modelo padrão para novas reuniões</span>
+          <select id="defaultModel">
+            <option value="v1">V1 — Discovery (Consórcio)</option>
+            <option value="v2">V2 — Fechamento (Consórcio)</option>
+          </select>
+        </label>
+        <label class="check"><input id="liveAlerts" type="checkbox" /> Mostrar alertas críticos (Regras de Ouro) em tempo real</label>
+      </section>
+
+      <section class="card">
+        <h2>Transparência e privacidade (LGPD)</h2>
+        <p class="muted">O MeetScore pode avisar a sala, pelo chat do Meet, de que a reunião está sendo transcrita e analisada.</p>
+        <fieldset class="radios">
+          <label class="check"><input type="radio" name="lgpdNotice" value="ask" /> Perguntar ao entrar na chamada</label>
+          <label class="check"><input type="radio" name="lgpdNotice" value="auto" /> Enviar automaticamente ao entrar</label>
+          <label class="check"><input type="radio" name="lgpdNotice" value="off" /> Não avisar (envio manual pelo botão do painel)</label>
+        </fieldset>
+        <label class="field">
+          <span>Mensagem enviada no chat</span>
+          <textarea id="lgpdMessage" rows="3" maxlength="500"></textarea>
+        </label>
+        <div class="row"><button id="resetMessage" class="btn" type="button">Restaurar mensagem padrão</button></div>
+      </section>
+
+      <section class="card">
+        <h2>Captura de tela</h2>
+        <p>
+          Atalho atual: <kbd id="captureShortcut">—</kbd>. Marcar momento-chave: <kbd id="starShortcut">—</kbd>.
+          <button id="shortcuts" class="link" type="button">Alterar atalhos</button>
+        </p>
+        <p class="muted">
+          O Chrome só libera a captura depois de um gesto na extensão. Pelo <strong>atalho</strong> ou pelo
+          <strong>popup</strong> ela sempre funciona; o <strong>botão do painel</strong> funciona depois disso na mesma aba,
+          ou sempre, se você conceder a permissão abaixo (“ler dados de todos os sites”, exigida pelo Chrome para capturar a aba).
+        </p>
+        <div class="row">
+          <button id="grantCapture" class="btn" type="button">Permitir captura pelo botão do painel</button>
+          <span id="captureStatus" class="muted"></span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Avaliação com IA (Claude)</h2>
+        <p class="muted">
+          Para a nota por etapa com justificativa, os insights e o plano de ação, o relatório envia a transcrição à API da
+          Anthropic usando a sua chave. Sem chave, o relatório usa uma estimativa automática (palavras-chave), sem enviar
+          nada para fora do navegador.
+        </p>
+        <label class="field">
+          <span>Chave da API Anthropic</span>
+          <input id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-..." />
+        </label>
+        <label class="field">
+          <span>Profundidade da análise</span>
+          <select id="effort">
+            <option value="medium">Equilibrada (mais rápida)</option>
+            <option value="high">Profunda (recomendada)</option>
+            <option value="xhigh">Máxima (mais lenta)</option>
+          </select>
+        </label>
+        <div class="row">
+          <button id="saveKey" class="btn primary" type="button">Salvar chave</button>
+          <button id="testKey" class="btn" type="button">Testar conexão</button>
+          <button id="clearKey" class="btn danger" type="button">Remover chave</button>
+          <span id="keyStatus" class="muted"></span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Relatório e e-mail</h2>
+        <label class="field">
+          <span>Destinatário padrão do relatório (ex.: seu gestor)</span>
+          <input id="reportEmail" type="email" placeholder="gestor@empresa.com.br" />
+        </label>
+      </section>
+    </main>
+    <script src="../shared/utils.js"></script>
+    <script src="../shared/storage.js"></script>
+    <script src="../shared/audit-models.js"></script>
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MeetScore — Relatório</title>
+    <link rel="stylesheet" href="fonts.css" />
+    <link rel="stylesheet" href="report.css" />
+  </head>
+  <body>
+    <header class="appbar">
+      <div class="appbar-inner">
+        <div class="brand"><img src="../../icons/icon32.png" width="24" height="24" alt="" /> MeetScore <span>Relatório da reunião</span></div>
+        <div class="toolbar">
+          <button id="btnAnalyze" class="btn primary" type="button">Analisar com IA</button>
+          <button id="btnHeuristic" class="btn" type="button" title="Estimativa local por palavras-chave, sem enviar dados">Avaliação automática</button>
+          <button id="btnPdf" class="btn" type="button">Baixar PDF</button>
+          <button id="btnZip" class="btn" type="button">Baixar pacote (.zip)</button>
+          <button id="btnEmail" class="btn" type="button">Enviar por e-mail</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="app" class="container">
+      <section id="loading" class="card center">Carregando…</section>
+    </main>
+
+    <dialog id="emailDialog">
+      <form method="dialog" class="dialog">
+        <h2>Enviar o pacote por e-mail</h2>
+        <p class="muted">
+          O pacote completo (relatório em PDF, transcrição em TXT/MD/JSON, análise e capturas) é gerado agora.
+          O navegador não permite anexar arquivos sozinho a um e-mail: escolha como enviar.
+        </p>
+        <label class="field"><span>Para</span><input id="emailTo" type="email" multiple placeholder="gestor@empresa.com.br" /></label>
+        <div class="dialog-actions">
+          <button id="shareFiles" class="btn primary" type="button">Compartilhar arquivos (Outlook, Gmail…)</button>
+          <button id="openGmail" class="btn" type="button">Gmail + baixar .zip</button>
+          <button id="openMailto" class="btn" type="button">App de e-mail + baixar .zip</button>
+          <button class="btn ghost" value="cancel">Fechar</button>
+        </div>
+        <p id="emailStatus" class="muted small"></p>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script src="../shared/utils.js"></script>
+    <script src="../shared/text-merge.js"></script>
+    <script src="../shared/transcript-store.js"></script>
+    <script src="../shared/exporters.js"></script>
+    <script src="../shared/storage.js"></script>
+    <script src="../shared/audit-models.js"></script>
+    <script src="../shared/conduction.js"></script>
+    <script src="../shared/insights.js"></script>
+    <script src="../shared/zip.js"></script>
+    <script src="../shared/shots-db.js"></script>
+    <script src="../../vendor/jspdf.umd.min.js"></script>
+    <script type="module" src="report.js"></script>
+  </body>
+</html>

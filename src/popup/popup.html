@@ -10,6 +10,7 @@
       <img src="../../icons/icon48.png" alt="" width="22" height="22" />
       <h1>MeetScore</h1>
       <span class="version" id="version"></span>
+      <button type="button" class="link" id="open-options" title="Opções do MeetScore">Opções</button>
     </header>
 
     <section class="card" id="current" hidden>
@@ -20,8 +21,12 @@
       </div>
       <div class="muted" id="current-meta"></div>
       <div class="row">
-        <button type="button" class="btn" id="toggle-widget">Ocultar widget</button>
+        <button type="button" class="btn" id="toggle-widget">Ocultar painel</button>
         <button type="button" class="btn star" id="star-now">★ Marcar momento</button>
+      </div>
+      <div class="row">
+        <button type="button" class="btn" id="capture-now">📷 Capturar tela</button>
+        <button type="button" class="btn primary" id="report-now">Relatório e nota</button>
       </div>
     </section>
 
@@ -35,13 +40,14 @@
     <p class="muted empty" id="empty" hidden>Nenhuma transcrição salva ainda.</p>
 
     <footer class="muted small">
-      Os dados ficam apenas neste navegador (chrome.storage.local). Atalho para marcar momento:
-      <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>.
+      Os dados ficam neste navegador (chrome.storage.local). Atalhos: marcar momento
+      <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> · capturar tela <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>S</kbd>.
     </footer>
 
     <script src="../shared/utils.js"></script>
     <script src="../shared/exporters.js"></script>
     <script src="../shared/storage.js"></script>
+    <script src="../shared/shots-db.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>

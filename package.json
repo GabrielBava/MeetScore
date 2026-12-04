@@ -1,14 +1,21 @@
 {
   "name": "meetscore",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Extensão Chrome (MV3) que captura e exporta transcrições do Google Meet.",
+  "description": "Extensão Chrome (MV3) que transcreve, conduz e audita reuniões comerciais no Google Meet.",
   "scripts": {
     "test": "node --test test/unit/*.test.js",
     "test:e2e": "node test/e2e/run-e2e.js",
-    "icons": "node scripts/build-icons.js"
+    "icons": "node scripts/build-icons.js",
+    "vendor": "node scripts/build-vendor.mjs"
   },
   "engines": {
     "node": ">=18"
+  },
+  "devDependencies": {
+    "@anthropic-ai/sdk": "1.17.0",
+    "esbuild": "0.28.2",
+    "jspdf": "4.2.1",
+    "zod": "4.6.7"
   }
 }

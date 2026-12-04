@@ -16,7 +16,7 @@
   class CaptionObserver {
     /**
      * @param {object} opts
-     * @param {(segId: string, data: {speaker: string, text: string, timestamp: number}) => void} opts.onSegment
+     * @param {(segId: string, data: {speaker: string, text: string, avatar: string, timestamp: number}) => void} opts.onSegment
      * @param {number} [opts.throttleMs]
      */
     constructor(opts) {
@@ -39,6 +39,16 @@
       const container = dom.findCaptionContainer();
       if (!container) return false;
       this.container = container;
+      // Marca o contêiner para a opção "ocultar a barra de legendas do Meet".
+      container.setAttribute('data-ms-captions', '');
+      // E a moldura dele (fundo/bordas do Meet): ancestrais que só contêm as legendas.
+      let frame = container;
+      for (let i = 0; i < 2; i++) {
+        const parent = frame.parentElement;
+        if (!parent || parent === document.body || parent.children.length !== 1) break;
+        frame = parent;
+      }
+      if (frame !== container) frame.setAttribute('data-ms-captions-frame', '');
       this.mutationObserver = new MutationObserver(() => this.schedule());
       this.mutationObserver.observe(container, { childList: true, subtree: true, characterData: true });
       this.schedule();
@@ -88,7 +98,7 @@
         const parsed = dom.parseBlock(block);
         if (!parsed) continue;
         try {
-          this.onSegment(id, { speaker: parsed.speaker, text: parsed.text, timestamp: now });
+          this.onSegment(id, { speaker: parsed.speaker, text: parsed.text, avatar: parsed.avatar, timestamp: now });
         } catch (err) {
           console.error('[MeetScore] falha ao processar legenda', err);
         }

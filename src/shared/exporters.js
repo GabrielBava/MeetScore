@@ -103,7 +103,14 @@
       lines.push(`[${e.startTime} | ${e.clock}] ${e.isStarred ? '★ ' : ''}${e.speaker}: ${e.text}`);
       lines.push('');
     }
+    const notes = normalizeNotes(meeting.notes);
+    if (notes) lines.push('', '— Anotações —', '', notes, '');
     return lines.join('\n').trimEnd() + '\n';
+  }
+
+  /** Anotações da reunião (texto livre), sem espaços sobrando nas pontas. */
+  function normalizeNotes(notes) {
+    return String(notes || '').replace(/\r\n/g, '\n').trim();
   }
 
   function mdEscape(text) {
@@ -142,6 +149,12 @@
         `**[${e.startTime}]** ${e.isStarred ? '⭐ ' : ''}**${mdEscape(e.speaker)}:** ${mdEscape(e.text)}`,
         ''
       );
+    }
+    const notes = normalizeNotes(meeting.notes);
+    if (notes) {
+      out.push('## 📝 Anotações', '');
+      for (const line of notes.split('\n')) out.push(line.trim() ? `> ${mdEscape(line)}` : '>');
+      out.push('');
     }
     return out.join('\n').trimEnd() + '\n';
   }

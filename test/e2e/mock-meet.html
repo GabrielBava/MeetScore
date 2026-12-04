@@ -16,6 +16,9 @@
       .captions img { width: 24px; height: 24px; border-radius: 50%; background: #8ab4f8; }
       .name { font-weight: 600; }
       .lost { position: absolute; inset: 0; background: #202124; display: grid; place-items: center; font-size: 24px; }
+      .chat { position: absolute; top: 8px; right: 8px; bottom: 88px; width: 300px; background: #fff; color: #202124; border-radius: 8px; display: flex; flex-direction: column; padding: 8px; }
+      .chat ul { flex: 1; overflow: auto; margin: 0; padding: 0 0 0 16px; font-size: 13px; }
+      .chat textarea { height: 48px; }
     </style>
   </head>
   <body>
@@ -26,6 +29,7 @@
     </div>
     <div class="toolbar">
       <button id="cc-btn" aria-label="Ativar legendas (c)"><i class="google-symbols">closed_caption_off</i></button>
+      <button id="chat-btn" aria-label="Chat com todos"><i class="google-symbols">chat</i></button>
       <button class="leave" id="leave-btn" aria-label="Sair da chamada"><i class="google-symbols">call_end</i></button>
     </div>
 
@@ -64,6 +68,53 @@
         }
         ccBtn.addEventListener('click', () => setCaptions(!captionsOn));
 
+        // Chat "Chat com todos": painel lateral com caixa de mensagem e botão Enviar.
+        const chatMessages = [];
+        let chatPanel = null;
+        document.getElementById('chat-btn').addEventListener('click', () => {
+          if (chatPanel) {
+            chatPanel.remove();
+            chatPanel = null;
+            return;
+          }
+          chatPanel = document.createElement('aside');
+          chatPanel.className = 'chat';
+          chatPanel.setAttribute('role', 'complementary');
+          const list = document.createElement('ul');
+          for (const m of chatMessages) {
+            const li = document.createElement('li');
+            li.textContent = m;
+            list.appendChild(li);
+          }
+          const input = document.createElement('textarea');
+          input.setAttribute('aria-label', 'Enviar uma mensagem');
+          const send = document.createElement('button');
+          send.setAttribute('aria-label', 'Enviar uma mensagem');
+          send.disabled = true;
+          send.innerText = 'send';
+          input.addEventListener('input', () => (send.disabled = !input.value.trim()));
+          send.addEventListener('click', () => {
+            const text = input.value.trim();
+            if (!text) return;
+            chatMessages.push(text);
+            const li = document.createElement('li');
+            li.textContent = text;
+            list.appendChild(li);
+            input.value = '';
+            send.disabled = true;
+          });
+          chatPanel.append(list, input, send);
+          document.body.appendChild(chatPanel);
+        });
+
+        /** Foto do participante (como o Meet exibe ao lado da legenda). */
+        function avatarFor(speaker) {
+          let h = 0;
+          for (const ch of speaker) h = (h * 31 + ch.charCodeAt(0)) % 360;
+          const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48"><circle cx="24" cy="24" r="24" fill="hsl(${h},60%,55%)"/><text x="24" y="31" font-size="20" text-anchor="middle" fill="#fff" font-family="Arial">${speaker[0]}</text></svg>`;
+          return 'data:image/svg+xml,' + encodeURIComponent(svg);
+        }
+
         const MAX_BLOCKS = 4;
         const WINDOW_WORDS = 30;
         const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -75,6 +126,7 @@
           const head = document.createElement('div');
           const img = document.createElement('img');
           img.alt = '';
+          img.src = avatarFor(speaker);
           const name = document.createElement('div');
           name.className = C.name + ' name';
           name.textContent = speaker;
@@ -143,7 +195,17 @@
           document.body.appendChild(lost);
         }
 
-        window.mock = { speak, makeBlock, rerender, leave, setCaptions, isCaptionsOn: () => captionsOn, variant };
+        window.mock = {
+          speak,
+          makeBlock,
+          rerender,
+          leave,
+          setCaptions,
+          isCaptionsOn: () => captionsOn,
+          chatMessages: () => chatMessages.slice(),
+          isChatOpen: () => !!chatPanel,
+          variant,
+        };
       })();
     </script>
   </body>

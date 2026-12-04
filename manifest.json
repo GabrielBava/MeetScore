@@ -1,11 +1,21 @@
 {
   "manifest_version": 3,
-  "name": "MeetScore — Transcrição de Reuniões",
+  "name": "MeetScore — Transcrição e Auditoria de Reuniões",
   "short_name": "MeetScore",
-  "version": "0.1.0",
-  "description": "Captura as legendas do Google Meet em tempo real, identifica quem falou e exporta a transcrição (TXT, MD e JSON).",
+  "version": "0.2.0",
+  "description": "Transcreve o Google Meet em tempo real, acompanha a condução V1/V2, gera nota, insights e relatório em PDF.",
   "minimum_chrome_version": "116",
-  "permissions": ["storage", "activeTab"],
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://api.anthropic.com/*"
+  ],
+  "optional_host_permissions": [
+    "<all_urls>"
+  ],
   "background": {
     "service_worker": "src/background/service-worker.js"
   },
@@ -19,6 +29,10 @@
       "128": "icons/icon128.png"
     }
   },
+  "options_ui": {
+    "page": "src/options/options.html",
+    "open_in_tab": true
+  },
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
@@ -27,14 +41,19 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://meet.google.com/*"],
+      "matches": [
+        "https://meet.google.com/*"
+      ],
       "js": [
         "src/shared/utils.js",
         "src/shared/text-merge.js",
         "src/shared/transcript-store.js",
         "src/shared/exporters.js",
         "src/shared/storage.js",
+        "src/shared/audit-models.js",
+        "src/shared/conduction.js",
         "src/content/meet-dom.js",
+        "src/content/meet-chat.js",
         "src/content/caption-observer.js",
         "src/content/ui/icons.js",
         "src/content/ui/overlay-styles.js",
@@ -51,6 +70,13 @@
         "mac": "Alt+Shift+M"
       },
       "description": "Marcar a fala atual como momento-chave"
+    },
+    "capture-screen": {
+      "suggested_key": {
+        "default": "Alt+Shift+S",
+        "mac": "Alt+Shift+S"
+      },
+      "description": "Capturar a tela da reunião"
     }
   }
 }

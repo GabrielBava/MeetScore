@@ -51,7 +51,18 @@
     if (!el || !el.isConnected) return false;
     if (el.getClientRects().length === 0) return false;
     const style = getComputedStyle(el);
-    return style.visibility !== 'hidden' && style.display !== 'none' && style.opacity !== '0';
+    if (style.visibility === 'hidden' || style.display === 'none') return false;
+    // A barra escondida pelo próprio MeetScore (opção "ocultar legendas") conta como visível.
+    const hiddenByUs =
+      el.ownerDocument.documentElement.classList.contains('ms-hide-captions') && el.closest('[data-ms-captions]');
+    return hiddenByUs ? true : style.opacity !== '0';
+  }
+
+  /** Foto do participante no bloco de legenda (URL http(s) ou data:image). */
+  function extractAvatar(block) {
+    const img = block.querySelector('img');
+    const src = img ? img.currentSrc || img.src || '' : '';
+    return /^(https?:|data:image\/)/.test(src) ? src : '';
   }
 
   /** Texto de um elemento, inserindo espaço entre spans irmãos quando falta. */
@@ -73,7 +84,9 @@
   // ------------------------------------------------------------- legendas
 
   /**
-   * Interpreta um bloco de legenda. Retorna { speaker, text } ou null.
+   * Interpreta um bloco de legenda. Retorna { speaker, text, avatar } ou null.
+   * O Meet exibe a foto e o nome de quem fala ao lado de cada bloco: é essa
+   * associação nativa da interface que identifica o falante.
    * @param {Element} block
    */
   function parseBlock(block) {
@@ -87,7 +100,7 @@
     if (speakerEl && textEl) {
       const speaker = normalizeSpaces(speakerEl.textContent);
       const text = extractText(textEl);
-      if (speaker && text && speaker.length <= 80) return { speaker, text };
+      if (speaker && text && speaker.length <= 80) return { speaker, text, avatar: extractAvatar(block) };
     }
 
     // Camada 3: estrutura — 1º filho com texto = nome; demais = fala.
@@ -98,7 +111,7 @@
     const speaker = normalizeSpaces(textual[0].textContent);
     const text = normalizeSpaces(textual.slice(1).map(extractText).join(' '));
     if (!speaker || !text || speaker.length > 80) return null;
-    return { speaker, text };
+    return { speaker, text, avatar: extractAvatar(block) };
   }
 
   function findCaptionContainer(doc) {

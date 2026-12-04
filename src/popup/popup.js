@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  const { utils, exporters, storage } = window.MeetScore;
+  const { utils, exporters, storage, shotsDb } = window.MeetScore;
   const $ = (id) => document.getElementById(id);
 
   const PHASE_LABELS = {
@@ -53,11 +53,16 @@
     $('current-dot').className = `dot ${status.phase}`;
     $('current-status').textContent = PHASE_LABELS[status.phase] || status.phase;
     $('current-clock').textContent = status.meetingId ? status.clock : '';
+    const extra = [];
+    if (status.progress) extra.push(`etapas ${status.progress}`);
+    if (status.shots) extra.push(`${status.shots} ${status.shots === 1 ? 'captura' : 'capturas'}`);
     $('current-meta').textContent = status.code
-      ? `Sala ${status.code} · ${status.entries} ${status.entries === 1 ? 'fala' : 'falas'}`
+      ? `Sala ${status.code} · ${status.entries} ${status.entries === 1 ? 'fala' : 'falas'}${extra.length ? ' · ' + extra.join(' · ') : ''}`
       : 'Página inicial do Meet';
-    $('toggle-widget').textContent = status.visible ? 'Ocultar widget' : 'Mostrar widget';
+    $('toggle-widget').textContent = status.visible ? 'Ocultar painel' : 'Mostrar painel';
     $('star-now').disabled = !status.meetingId;
+    $('capture-now').disabled = !status.meetingId;
+    $('report-now').disabled = !status.meetingId;
   }
 
   function describe(m) {
@@ -106,6 +111,9 @@
     $('empty').hidden = list.length > 0;
     for (const m of list) {
       const actions = el('div', { class: 'item-actions' });
+      const rep = el('button', { class: 'btn primary', type: 'button', text: 'Relatório' });
+      rep.addEventListener('click', () => openReport(m.id));
+      actions.append(rep);
       for (const [label, format] of [
         ['Copiar', 'copy'],
         ['TXT', 'txt'],
@@ -128,14 +136,26 @@
           return;
         }
         await storage.deleteMeeting(m.id);
+        try {
+          await shotsDb.deleteByMeeting(m.id);
+        } catch (_) {
+          /* sem capturas */
+        }
         renderList();
       });
       actions.append(del);
 
       const isLive = m.id === liveMeetingId && !m.endedAt;
-      const title = el('div', { class: 'item-title' }, [
-        isLive ? el('span', { class: 'live', text: '● ' }) : '',
-        m.title || m.code,
+      const title = el('div', { class: 'item-head' }, [
+        el('div', { class: 'item-title' }, [isLive ? el('span', { class: 'live', text: '● ' }) : '', m.title || m.code]),
+        typeof m.score === 'number'
+          ? el('span', {
+              class: 'score',
+              style: `background:${m.scoreColor || '#5f6368'}`,
+              title: `${m.classification || ''}${m.analysisSource === 'ai' ? ' (IA)' : ' (estimativa)'}`,
+              text: `NF ${m.score.toFixed(2).replace('.', ',')}`,
+            })
+          : '',
       ]);
       const people = (m.participants || []).length;
       ul.append(
@@ -151,6 +171,12 @@
     }
   }
 
+  async function openReport(id) {
+    if (id === liveMeetingId) await sendToTab({ type: 'ms:flush' });
+    await chrome.tabs.create({ url: chrome.runtime.getURL(`src/report/report.html?id=${encodeURIComponent(id)}`) });
+    window.close();
+  }
+
   async function main() {
     $('version').textContent = `v${chrome.runtime.getManifest().version}`;
     [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
@@ -162,6 +188,14 @@
       await sendToTab({ type: 'ms:star' });
       flash($('star-now'), '★ Marcado!');
     });
+    $('capture-now').addEventListener('click', async () => {
+      // Abrir o popup concede "activeTab" a esta aba, o que libera a captura.
+      const res = await sendToTab({ type: 'ms:capture-request' });
+      flash($('capture-now'), res && res.ok ? 'Capturado!' : 'Falhou');
+      renderCurrent();
+    });
+    $('report-now').addEventListener('click', () => liveMeetingId && openReport(liveMeetingId));
+    $('open-options').addEventListener('click', () => chrome.runtime.openOptionsPage());
     await renderCurrent();
     await renderList();
   }
