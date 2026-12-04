@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>Meet - abc-defg-hij</title>
+    <style>
+      body { margin: 0; height: 100vh; background: #202124; color: #e8eaed; font-family: Roboto, Arial, sans-serif; }
+      .stage { position: absolute; inset: 0 0 80px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; }
+      .tile { background: #3c4043; border-radius: 8px; display: grid; place-items: center; font-size: 22px; }
+      .toolbar { position: absolute; left: 0; right: 0; bottom: 0; height: 80px; display: flex; gap: 12px; justify-content: center; align-items: center; }
+      .toolbar button { width: 48px; height: 48px; border-radius: 50%; border: 0; background: #3c4043; color: #fff; }
+      .toolbar button.leave { background: #ea4335; width: 64px; border-radius: 24px; }
+      i.google-symbols { font-style: normal; font-size: 0; }
+      .captions { position: absolute; left: 10%; right: 10%; bottom: 96px; background: rgba(0,0,0,.6); border-radius: 8px; padding: 8px 16px; }
+      .captions .row { display: flex; gap: 10px; margin: 4px 0; }
+      .captions img { width: 24px; height: 24px; border-radius: 50%; background: #8ab4f8; }
+      .name { font-weight: 600; }
+      .lost { position: absolute; inset: 0; background: #202124; display: grid; place-items: center; font-size: 24px; }
+    </style>
+  </head>
+  <body>
+    <div data-meeting-title="Demo comercial ACME"></div>
+    <div class="stage">
+      <div class="tile" data-participant-id="p1">Maria Lima</div>
+      <div class="tile" data-participant-id="p2" data-self-name="Carlos Vendedor">Carlos Vendedor</div>
+    </div>
+    <div class="toolbar">
+      <button id="cc-btn" aria-label="Ativar legendas (c)"><i class="google-symbols">closed_caption_off</i></button>
+      <button class="leave" id="leave-btn" aria-label="Sair da chamada"><i class="google-symbols">call_end</i></button>
+    </div>
+
+    <script>
+      (function () {
+        'use strict';
+        const params = new URLSearchParams(location.search);
+        // "structural": classes ofuscadas desconhecidas — testa o fallback por estrutura.
+        const variant = params.get('variant') || 'current';
+        const C =
+          variant === 'structural'
+            ? { container: 'zz91', block: 'kq7x', name: 'w3er', text: 'u8yt', label: 'Captions' }
+            : { container: 'a4cQT', block: 'TBMuR bj4p3b', name: 'zs7s8d jxFHg', text: 'ygicle VbkSUe', label: 'Legendas' };
+
+        const container = document.createElement('div');
+        container.className = C.container + ' captions';
+        container.style.display = 'none';
+        const region = document.createElement('div');
+        region.setAttribute('role', 'region');
+        region.setAttribute('aria-label', C.label);
+        region.setAttribute('tabindex', '0');
+        const jump = document.createElement('button');
+        jump.textContent = 'Ir para o fim';
+        region.appendChild(jump);
+        container.appendChild(region);
+        document.body.appendChild(container);
+
+        const ccBtn = document.getElementById('cc-btn');
+        let captionsOn = false;
+        function setCaptions(on) {
+          captionsOn = on;
+          container.style.display = on ? 'block' : 'none';
+          ccBtn.firstElementChild.textContent = on ? 'closed_caption' : 'closed_caption_off';
+          ccBtn.setAttribute('aria-label', on ? 'Desativar legendas (c)' : 'Ativar legendas (c)');
+          if (!on) for (const b of Array.from(region.querySelectorAll('[data-block]'))) b.remove();
+        }
+        ccBtn.addEventListener('click', () => setCaptions(!captionsOn));
+
+        const MAX_BLOCKS = 4;
+        const WINDOW_WORDS = 30;
+        const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+        function makeBlock(speaker) {
+          const block = document.createElement('div');
+          block.className = C.block;
+          block.setAttribute('data-block', '');
+          const head = document.createElement('div');
+          const img = document.createElement('img');
+          img.alt = '';
+          const name = document.createElement('div');
+          name.className = C.name + ' name';
+          name.textContent = speaker;
+          head.className = 'row';
+          head.append(img, name);
+          const text = document.createElement('div');
+          text.className = C.text;
+          block.append(head, text);
+          region.insertBefore(block, jump);
+          const blocks = region.querySelectorAll('[data-block]');
+          if (blocks.length > MAX_BLOCKS) blocks[0].remove();
+          return { block, text };
+        }
+
+        function setText(textEl, words) {
+          // O Meet divide em spans; mantém só a janela final (fala longa).
+          const visible = words.slice(-WINDOW_WORDS);
+          const mid = Math.ceil(visible.length / 2);
+          const a = document.createElement('span');
+          a.textContent = visible.slice(0, mid).join(' ');
+          const b = document.createElement('span');
+          b.textContent = visible.length > mid ? ' ' + visible.slice(mid).join(' ') : '';
+          textEl.replaceChildren(a, b);
+        }
+
+        /**
+         * Fala palavra a palavra. `corrections`: { [índice]: 'palavraCorrigida' }
+         * aplicadas quando a fala passa daquele índice + 2 palavras.
+         */
+        async function speak(speaker, text, opts) {
+          const o = opts || {};
+          const words = text.split(' ');
+          const { text: textEl } = o.block || makeBlock(speaker);
+          const shown = [];
+          for (let i = 0; i < words.length; i++) {
+            const raw = o.typos && o.typos[i] ? o.typos[i] : words[i];
+            shown.push(raw);
+            if (o.typos) {
+              for (const k of Object.keys(o.typos)) {
+                if (i >= Number(k) + 2) shown[k] = words[k];
+              }
+            }
+            setText(textEl, shown);
+            await sleep(o.step || 90);
+          }
+          for (let i = 0; i < words.length; i++) shown[i] = words[i];
+          setText(textEl, shown);
+          return textEl;
+        }
+
+        /** Recria todos os blocos (ex.: mudança de layout) com o mesmo texto. */
+        function rerender() {
+          for (const b of Array.from(region.querySelectorAll('[data-block]'))) {
+            const clone = b.cloneNode(true);
+            b.replaceWith(clone);
+          }
+        }
+
+        function leave() {
+          document.querySelector('.toolbar').remove();
+          container.remove();
+          const lost = document.createElement('div');
+          lost.className = 'lost';
+          lost.setAttribute('data-is-connection-lost', '');
+          lost.textContent = 'Você saiu da reunião';
+          document.body.appendChild(lost);
+        }
+
+        window.mock = { speak, makeBlock, rerender, leave, setCaptions, isCaptionsOn: () => captionsOn, variant };
+      })();
+    </script>
+  </body>
+</html>

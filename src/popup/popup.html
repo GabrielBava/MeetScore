@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <title>MeetScore</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="top">
+      <img src="../../icons/icon48.png" alt="" width="22" height="22" />
+      <h1>MeetScore</h1>
+      <span class="version" id="version"></span>
+    </header>
+
+    <section class="card" id="current" hidden>
+      <div class="card-head">
+        <span class="dot" id="current-dot"></span>
+        <strong id="current-status">—</strong>
+        <span class="muted mono" id="current-clock"></span>
+      </div>
+      <div class="muted" id="current-meta"></div>
+      <div class="row">
+        <button type="button" class="btn" id="toggle-widget">Ocultar widget</button>
+        <button type="button" class="btn star" id="star-now">★ Marcar momento</button>
+      </div>
+    </section>
+
+    <section class="card hint" id="not-meet" hidden>
+      Abra uma reunião no <strong>Google Meet</strong> e ative as legendas (CC). O MeetScore começa a
+      capturar automaticamente.
+    </section>
+
+    <h2>Transcrições salvas</h2>
+    <ul class="list" id="meetings"></ul>
+    <p class="muted empty" id="empty" hidden>Nenhuma transcrição salva ainda.</p>
+
+    <footer class="muted small">
+      Os dados ficam apenas neste navegador (chrome.storage.local). Atalho para marcar momento:
+      <kbd>Alt</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>.
+    </footer>
+
+    <script src="../shared/utils.js"></script>
+    <script src="../shared/exporters.js"></script>
+    <script src="../shared/storage.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

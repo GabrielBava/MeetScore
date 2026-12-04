@@ -1,0 +1,80 @@
+:root {
+  color-scheme: dark;
+  --bg: #1f2023;
+  --surface: #2a2b2f;
+  --surface-2: #34353a;
+  --border: rgba(255, 255, 255, 0.09);
+  --text: #e8eaed;
+  --muted: #9aa0a6;
+  --accent: #8ab4f8;
+  --rec: #ea4335;
+  --warn: #fdd663;
+  --star: #fbbc04;
+}
+* { box-sizing: border-box; }
+body {
+  width: 380px;
+  margin: 0;
+  padding: 14px;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.45 "Google Sans Text", "Google Sans", Roboto, system-ui, sans-serif;
+}
+h1 { font-size: 15px; margin: 0; font-weight: 600; }
+h2 { font-size: 12px; margin: 16px 0 8px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.6px; }
+.top { display: flex; align-items: center; gap: 8px; }
+.version { margin-left: auto; color: var(--muted); font-size: 11px; }
+.muted { color: var(--muted); }
+.small { font-size: 11.5px; }
+.mono { font-family: "Roboto Mono", ui-monospace, Menlo, monospace; }
+.card {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.card[hidden], .empty[hidden] { display: none; }
+.card.hint { display: block; font-size: 12.5px; color: var(--muted); }
+.card.hint[hidden] { display: none; }
+.hint strong { color: var(--text); }
+.card-head { display: flex; align-items: center; gap: 8px; }
+.card-head .mono { margin-left: auto; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.dot.recording { background: var(--rec); box-shadow: 0 0 0 3px rgba(234, 67, 53, 0.25); }
+.dot.paused, .dot.captions-off { background: var(--warn); }
+.row { display: flex; gap: 8px; }
+.row .btn { flex: 1; }
+.btn {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.btn:hover { background: #3d3e44; }
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.btn.star { background: var(--star); color: #241a00; border-color: transparent; font-weight: 600; }
+.btn.danger { color: #f28b82; }
+.list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow-y: auto; }
+.item { padding: 10px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); }
+.item-title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item-meta { color: var(--muted); font-size: 11.5px; margin: 2px 0 8px; }
+.item-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+.item-actions .btn { padding: 4px 9px; }
+.live { color: var(--rec); font-weight: 600; }
+footer { margin-top: 14px; }
+kbd {
+  padding: 0 4px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-2);
+  font: 11px "Roboto Mono", ui-monospace, monospace;
+}
